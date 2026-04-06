@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="LLM Reasoning as Trajectories: Step-Specific Representation Geometry and Correctness Signals">
+  <meta name="keywords" content="LLM, Reasoning, Chain-of-Thought, Representation, Trajectories, Steering, Interpretability">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Reasoning as Trajectories</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#x1F9ED;</text></svg>">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">
+          More Research
+        </a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://arxiv.org/abs/2506.00253">
+            Aligned but Blind (ACL 2025)
+          </a>
+          <a class="navbar-item" href="https://arxiv.org/abs/2504.14379">
+            The Geometry of Self-Verification
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ============== HERO ============== -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title"><span class="dnerf">LLM Reasoning as Trajectories</span>: <br>
+          Step-Specific Representation Geometry and Correctness Signals</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://slhleosun.github.io/">Lihao Sun</a>,</span>
+            <span class="author-block">
+              <a href="https://www.microsoft.com/en-us/research/people/hangdong/">Hang Dong</a>,</span>
+            <span class="author-block">
+              <a href="https://www.microsoft.com/en-us/research/people/boqiao/">Bo Qiao</a>,</span>
+            <span class="author-block">
+              <a href="https://www.microsoft.com/en-us/research/people/qlin/">Qingwei Lin</a>,</span>
+            <span class="author-block">
+              <a href="https://www.microsoft.com/en-us/research/people/dongmeiz/">Dongmei Zhang</a>,</span>
+            <span class="author-block">
+              <a href="https://www.microsoft.com/en-us/research/people/saravar/">Saravan Rajmohan</a></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Microsoft</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/xxxx.xxxxx"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/xxxx.xxxxx"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/slhleosun/reasoning-trajectories"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============== TEASER ============== -->
+<section class="teaser-and-method">
+  <div class="container is-max-desktop">
+    <div class="teaser">
+      <h3 class="teaser-text">
+        <b>Chain-of-thought reasoning in LLMs traces structured trajectories through representation space.
+        Step-specific regions become linearly separable with depth, late-step geometry predicts correctness,
+          and trajectory-based steering enables both error correction and reasoning length
+        control at inference time.</b>
+      </h3>
+      <div class="qualitative-understanding-images" style="margin-top: 1rem;">
+        <figure>
+          <!-- FIGURE: Paper Figure 1a — t-SNE visualization of step-specific activations -->
+          <img src="static/images/overview.png" alt="t-SNE visualization of step-specific activations across layers">
+          <figcaption>
+            <b>Step-specific representation structure across layers.</b>
+            t-SNE visualization of activations preceding <span class="dnerf">Step</span> markers at layers 0, 11, 21, and 31.
+            Clusters become increasingly separated at deeper layers, revealing step-specific geometric structure.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============== OVERVIEW ============== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Overview</h2>
+        <div class="content">
+          <p>
+            Current large language models generate tokens by iteratively updating high-dimensional representations.
+            When solving math problems with chain-of-thought prompting, the sequence of reasoning steps can be viewed
+            as successive states forming <b>a trajectory through the model's representation space</b>.
+            We characterize this trajectory and find it is highly structured: each reasoning step occupies a distinct,
+            linearly separable region that becomes progressively more delineated at deeper layers.
+            This organization is already present in base models &mdash; reasoning training primarily reshapes
+            <i>when</i> convergence occurs rather than introducing new representational structure.
+          </p>
+          <p>
+            Building on this, we show that correct and incorrect solutions follow similar early-step paths but
+            <b>diverge systematically at late steps</b>, yielding actionable mid-reasoning correctness signals.
+            We further introduce <b>trajectory-based steering</b>, an inference-time intervention framework that enables
+            both error correction and reasoning length control without retraining.
+          </p>
+        </div>
+      </div>
+    </div>
+
+
+<!-- ============== STEP-SPECIFIC SUBSPACES ============== -->
+<div class="container is-max-desktop">
+  <div class="columns is-centered has-text-centered">
+    <div class="column is-four-fifths">
+      <h2 class="title is-3">Step-Specific Representation Subspaces</h2>
+      <div class="content">
+        <p>
+          We extract hidden-state activations immediately preceding each <span class="dnerf">Step</span> marker
+          during chain-of-thought reasoning on GSM8K. These activations form snapshots of the model's
+          representation trajectory as reasoning unfolds.
+        </p>
+
+        <div class="qualitative-understanding-images" style="margin-top: 1rem;">
+          <figure>
+            <!-- FIGURE: Paper Figure 1b — Layer-wise linear probe accuracy for step classification -->
+            <img src="static/images/step_specific.png" alt="Layer-wise linear probe accuracy for step-specific classification">
+            <figcaption>
+              Layer-wise linear probe accuracy for step classification (Steps 2, 3, 5, and Final Answer Marker)
+              across Instruct, R1-Distill, and Base models. Later steps require deeper layers to become separable.
+            </figcaption>
+          </figure>
+        </div>
+
+        <ul style="text-align: left; display: inline-block; margin: 0 auto;">
+          <li><b>Step-specific regions are linearly separable.</b> Step 1 has probe accuracy above 0.99 at every layer for all models.
+              Later steps require deeper layers to become separable (Table 1).</li>
+          <li><b>Structure is shared across training regimes.</b> Cross-model transfer of step-specific linear probes consistently achieves
+              accuracy above 0.90 for nearly all model pairs (Table 1).</li>
+          <li><b>Robust to prompt format.</b> Probes trained on fixed-format <span class="dnerf">Step X:</span> activations transfer to
+              freeform responses (no explicit step markers) with best-layer accuracies consistently above 0.84 (Table 7).</li>
+        </ul>
+
+        <div class="key-insight">
+          <p>
+            &#x1F4A1; <b>Key Insight:</b> Reasoning steps occupy functionally ordered, linearly separable subspaces that are
+            largely shared across training regimes and robust to surface-level formatting.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============== CORRECTNESS IN TRAJECTORY GEOMETRY ============== -->
+<div class="container is-max-desktop" style="margin-top: 2rem;">
+  <div class="columns is-centered has-text-centered">
+    <div class="column is-four-fifths">
+      <h2 class="title is-3">Correctness in Trajectory Geometry</h2>
+
+      <div class="content">
+        <p>
+          We group trajectories by final-answer correctness and compute between-step activation distances.
+          Early-step transitions are nearly identical for correct and incorrect solutions, but late-step
+          transitions diverge systematically. We then train logistic regression classifiers on trajectory features
+          to predict final-answer correctness <i>before</i> the answer is emitted.
+        </p>
+
+        <div class="qualitative-understanding-images" style="margin-top: 1rem;">
+          <figure>
+            <!-- FIGURE: Paper Figure 2 (both panels) — (a) Between-step distances + (b) ROC-AUC curves -->
+            <img src="static/images/correctness.png" alt="Between-step activation distances and mid-reasoning correctness prediction">
+            <figcaption>
+              <b>(a)</b> Between-step activation distances. Late transitions show statistically significant divergence
+              between correct and incorrect solutions (&dagger; marks non-overlapping 95% CIs).
+              <b>(b)</b> Test ROC-AUC across layers. Late-step trajectory features (peak 0.87 at layer 29)
+              substantially outperform early-step geometry and logit-lens baselines.
+            </figcaption>
+          </figure>
+        </div>
+
+        <ul style="text-align: left; display: inline-block; margin: 0 auto;">
+          <li><b>Early-step geometry is correctness-invariant.</b> Step 1&rarr;2 distances show no significant difference (&Delta;(I&minus;C) &asymp; 0).</li>
+          <li><b>Late-step trajectories diverge.</b> Last step &rarr; answer marker: Euclidean &Delta;(I&minus;C) = &minus;13.39, cosine &Delta; = &minus;0.06.</li>
+          <li><b>Trajectory features predict correctness with ROC-AUC 0.87</b> (peak at layer 29), substantially outperforming
+              step-count-only baselines (0.65) and logit-lens features (0.77).</li>
+        </ul>
+
+        <div class="key-insight">
+          <p>
+            &#x1F4A1; <b>Key Insight:</b> Correctness is encoded not in <i>where</i> the model ends up in
+            representation space, but in <i>how it gets there</i> &mdash; the trajectory, not the destination.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============== ERROR-TARGETED INTERVENTIONS ============== -->
+<div class="container is-max-desktop" style="margin-top: 2rem;">
+  <div class="columns is-centered has-text-centered">
+    <div class="column is-four-fifths">
+      <h2 class="title is-3">Error-Targeted Inference-Time Interventions</h2>
+      <div class="content">
+        <p>
+          We show that unconditional test-time scaling &mdash; always injecting control tokens like
+          <span class="dnerf">"Wait"</span> or <span class="dnerf">"Hmm"</span> &mdash; is often
+          harmful, reducing accuracy by up to 36%. Instead, we use correctness predictors to gate
+          interventions, applying them <b>only when failure is predicted</b>.
+        </p>
+
+        <div class="qualitative-understanding-images" style="margin-top: 1rem;">
+          <figure>
+            <!-- FIGURE: Paper Table 4 (rendered as figure) — Unconditional vs. error-targeted interventions -->
+            <img src="static/images/interventions.png" alt="Unconditional vs predictor-gated interventions" style="max-width: 320px; width: 100%;">
+            <figcaption>
+              Unconditional vs. error-targeted interventions on GSM8K.
+              Predictor-gated methods convert large unconditional accuracy drops into consistent gains.
+            </figcaption>
+          </figure>
+        </div>
+
+        <ul style="text-align: left; display: inline-block; margin: 0 auto;">
+          <li><b>Unconditional interventions are often harmful.</b> Always injecting <span class="dnerf">"Wait"</span> reduces accuracy by 36.0%;
+              even <span class="dnerf">"Step"</span> incurs a 1.6% drop.</li>
+          <li><b>Predictor-gated interventions yield gains</b> of up to +35.4% relative to always-on,
+              intervening on only 12.3% of examples.</li>
+        </ul>
+
+        <div class="key-insight">
+          <p>
+            &#x1F4A1; <b>Key Insight:</b> Late-step trajectory geometry encodes detectable correctness signals that
+            can guide interventions, but one-shot corrections remain limited in their ability to reliably repair
+            diverse failure modes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============== TRAJECTORY-BASED STEERING ============== -->
+<div class="container is-max-desktop" style="margin-top: 2rem;">
+  <div class="columns is-centered has-text-centered">
+    <div class="column is-four-fifths">
+      <h2 class="title is-3">Trajectory-Based Steering</h2>
+
+      <h3 class="title is-4">Correcting Deviating Reasoning Trajectories</h3>
+      <div class="content">
+        <p>
+          We derive an <b>ideal reasoning trajectory</b> from correct examples in PCA space and apply
+          low-rank steering updates whenever the current trajectory deviates beyond learned thresholds.
+          This enables localized, repeated corrections at every step boundary.
+        </p>
+
+        <div class="qualitative-understanding-images" style="margin-top: 1rem;">
+          <figure>
+            <!-- FIGURE: Paper Figure 3a — Trajectory steering results table -->
+            <img src="static/images/trajectory_steering.png" alt="Trajectory-based steering for correctness" style="max-width: 320px; width: 100%;">
+            <figcaption>
+              Trajectory-based steering for correctness on GSM8K, stratified by original step count.
+              Gains are largest on longer, error-prone reasoning chains.
+            </figcaption>
+          </figure>
+        </div>
+
+        <ul style="text-align: left; display: inline-block; margin: 0 auto;">
+          <li><b>Most effective on longer chains:</b> +7.60% accuracy on 6-step problems (75.44% &rarr; 83.04%)
+              and +7.69% on 7-step problems (67.69% &rarr; 75.38%).</li>
+          <li><b>High preservation rates (&ge;97%):</b> repeated low-magnitude interventions avoid destabilizing
+              already-correct trajectories.</li>
+        </ul>
+      </div>
+
+      <h3 class="title is-4" style="margin-top: 2rem;">Reasoning Length Control</h3>
+      <div class="content">
+        <p>
+          Using the same termination-related subspace, we can directly and continuously control
+          reasoning length by steering activations <i>toward</i> (Shorten) or <i>away from</i> (Prolong)
+          the termination region.
+        </p>
+
+        <div class="qualitative-understanding-images" style="margin-top: 1rem;">
+          <figure>
+            <!-- FIGURE: Paper Figure 3b — Length control curves (both panels) -->
+            <img src="static/images/length_control.png" alt="Reasoning length control via termination subspace">
+            <figcaption>
+              Reasoning length and number of steps as a function of steering strength |&alpha;|.
+              Moderate strengths (|&alpha;| &le; 0.4) change length with ~1% accuracy impact.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="key-insight">
+          <p>
+            &#x1F4A1; <b>Key Insight:</b> Reasoning trajectories can be causally manipulated to both correct errors
+            and control reasoning length, establishing them as a unifying abstraction for interpreting, predicting,
+            and influencing LLM reasoning behavior.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============== CROSS-TASK GENERALIZATION ============== -->
+<div class="container is-max-desktop" style="margin-top: 2rem;">
+  <div class="columns is-centered has-text-centered">
+    <div class="column is-four-fifths">
+      <h2 class="title is-3">Cross-Task Generalization</h2>
+      <div class="content">
+        <p>
+          Step-specific probes trained on GSM8K transfer robustly to both MATH-500 and MMLU,
+          achieving best-layer accuracies above 0.85 for all steps. Steering vectors derived from
+          GSM8K also improve MATH-500 accuracy from 36.40% to 38.20% (+1.80%) without any retuning &mdash;
+          indicating that the identified geometry reflects <b>general properties of mathematical reasoning</b>
+          rather than dataset-specific artifacts.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============== RELATED LINKS ============== -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Related Links</h2>
+
+        <div class="content">
+          <p>
+            <b>Reasoning trajectory analysis and interpretability</b>
+            <ul>
+              <li><a href="https://arxiv.org/abs/2504.14379">The Geometry of Self-Verification in a Task-Specific Reasoning Model</a> (Lee, Sun et al., 2025)</li>
+              <li><a href="https://arxiv.org/abs/2510.09782">The Geometry of Reasoning: Flowing Logics in Representation Space</a> (Zhou et al., 2025a)</li>
+              <li><a href="https://arxiv.org/abs/2504.05419">Reasoning Models Know When They're Right: Probing Hidden States for Self-Verification</a> (Zhang et al., 2025a)</li>
+              <li><a href="https://arxiv.org/abs/2510.04013">LLM Microscope: What Model Internals Reveal About Answer Correctness</a> (Liu et al., 2025a)</li>
+            </ul>
+          </p>
+          <p>
+            <b>Inference-time intervention and test-time scaling</b>
+            <ul>
+              <li><a href="https://arxiv.org/abs/2308.10248">Steering Language Models with Activation Engineering</a> (Turner et al., 2024)</li>
+              <li><a href="https://arxiv.org/abs/2501.19393">s1: Simple Test-Time Scaling</a> (Muennighoff et al., 2025)</li>
+              <li><a href="https://arxiv.org/abs/2506.04210">Does Thinking More Always Help? Mirage of Test-Time Scaling</a> (Ghosal et al., 2025)</li>
+              <li><a href="https://arxiv.org/abs/2506.08343">Wait, We Don't Need to "Wait"! Removing Thinking Tokens Improves Reasoning Efficiency</a> (Wang et al., 2025)</li>
+            </ul>
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{sun2025reasoning,
+  title={LLM Reasoning as Trajectories: Step-Specific Representation Geometry and Correctness Signals},
+  author={Sun, Lihao and Dong, Hang and Qiao, Bo and Lin, Qingwei and Zhang, Dongmei and Rajmohan, Saravan},
+  year={2025}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            Webpage template adapted from <a
+            href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> and
+            <a href="https://slhleosun.github.io/aligned_but_blind/">Aligned but Blind</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
